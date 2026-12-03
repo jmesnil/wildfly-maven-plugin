@@ -7,8 +7,10 @@ package org.wildfly.plugin.provision;
 import java.lang.reflect.Field;
 import java.net.URL;
 import java.util.Collections;
+import java.util.List;
 
 import org.apache.maven.plugin.MojoExecutionException;
+import org.eclipse.aether.repository.RemoteRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.wildfly.channel.Channel;
@@ -20,12 +22,15 @@ import org.wildfly.channel.ChannelMetadataCoordinate;
  */
 public class ChannelConfigurationTestCase {
 
+    private static final List<RemoteRepository> REMOTE_REPOSITORIES = Collections.singletonList(
+            new RemoteRepository.Builder("central", "default", "https://repo.example.org/").build());
+
     @Test
     public void testInvalid() throws Exception {
         {
             ChannelConfiguration configuration = new ChannelConfiguration();
             try {
-                configuration.toChannel(Collections.emptyList());
+                configuration.toChannel(REMOTE_REPOSITORIES);
                 throw new Exception("Channel with no manifest is invalid");
             } catch (MojoExecutionException ex) {
                 // XXX Expected.
@@ -36,7 +41,7 @@ public class ChannelConfigurationTestCase {
             try {
                 ChannelManifestCoordinate coordinate = new ChannelManifestCoordinate();
                 configuration.setManifest(coordinate);
-                configuration.toChannel(Collections.emptyList());
+                configuration.toChannel(REMOTE_REPOSITORIES);
                 throw new Exception("Channel with empty manifest is invalid");
             } catch (MojoExecutionException ex) {
                 // XXX Expected.
@@ -53,7 +58,7 @@ public class ChannelConfigurationTestCase {
                 grpId.setAccessible(true);
                 grpId.set(coordinate, "org.example");
                 configuration.setManifest(coordinate);
-                configuration.toChannel(Collections.emptyList());
+                configuration.toChannel(REMOTE_REPOSITORIES);
                 throw new Exception("Channel manifest with both url and groupId is invalid");
             } catch (MojoExecutionException ex) {
                 // XXX Expected.
@@ -70,7 +75,7 @@ public class ChannelConfigurationTestCase {
                 artId.setAccessible(true);
                 artId.set(coordinate, "org.example");
                 configuration.setManifest(coordinate);
-                configuration.toChannel(Collections.emptyList());
+                configuration.toChannel(REMOTE_REPOSITORIES);
                 throw new Exception("Channel manifest with both url and artifactId is invalid");
             } catch (MojoExecutionException ex) {
                 // XXX Expected.
@@ -87,7 +92,7 @@ public class ChannelConfigurationTestCase {
                 version.setAccessible(true);
                 version.set(coordinate, "1.0");
                 configuration.setManifest(coordinate);
-                configuration.toChannel(Collections.emptyList());
+                configuration.toChannel(REMOTE_REPOSITORIES);
                 throw new Exception("Channel manifest with both url and version is invalid");
             } catch (MojoExecutionException ex) {
                 // XXX Expected.
@@ -101,7 +106,7 @@ public class ChannelConfigurationTestCase {
                 grpId.setAccessible(true);
                 grpId.set(coordinate, "org.example");
                 configuration.setManifest(coordinate);
-                configuration.toChannel(Collections.emptyList());
+                configuration.toChannel(REMOTE_REPOSITORIES);
                 throw new Exception("Channel manifest with null artifactId is invalid");
             } catch (MojoExecutionException ex) {
                 // XXX Expected.
@@ -115,7 +120,7 @@ public class ChannelConfigurationTestCase {
                 artId.setAccessible(true);
                 artId.set(coordinate, "org.example");
                 configuration.setManifest(coordinate);
-                configuration.toChannel(Collections.emptyList());
+                configuration.toChannel(REMOTE_REPOSITORIES);
                 throw new Exception("Channel manifest with null groupId is invalid");
             } catch (MojoExecutionException ex) {
                 // XXX Expected.
@@ -133,7 +138,7 @@ public class ChannelConfigurationTestCase {
                 artId.set(coordinate, "org.example");
                 configuration.setManifest(coordinate);
                 configuration.setManifest(coordinate);
-                configuration.toChannel(Collections.emptyList());
+                configuration.toChannel(REMOTE_REPOSITORIES);
                 throw new Exception("Channel with multiple manifest is invalid");
             } catch (MojoExecutionException ex) {
                 // XXX Expected.
@@ -153,7 +158,7 @@ public class ChannelConfigurationTestCase {
             artId.setAccessible(true);
             artId.set(coordinate, "org.example");
             configuration.setManifest(coordinate);
-            configuration.toChannel(Collections.emptyList());
+            configuration.toChannel(REMOTE_REPOSITORIES);
         }
 
         {
@@ -169,7 +174,7 @@ public class ChannelConfigurationTestCase {
             vers.setAccessible(true);
             vers.set(coordinate, "1.0");
             configuration.setManifest(coordinate);
-            configuration.toChannel(Collections.emptyList());
+            configuration.toChannel(REMOTE_REPOSITORIES);
         }
 
         {
@@ -179,7 +184,7 @@ public class ChannelConfigurationTestCase {
             url.setAccessible(true);
             url.set(coordinate, new URL("http://org.example"));
             configuration.setManifest(coordinate);
-            configuration.toChannel(Collections.emptyList());
+            configuration.toChannel(REMOTE_REPOSITORIES);
         }
     }
 
@@ -191,7 +196,7 @@ public class ChannelConfigurationTestCase {
             String url = "file:path/to/manifest.yaml";
             ChannelConfiguration configuration = new ChannelConfiguration();
             configuration.set(url);
-            Channel channel = configuration.toChannel(Collections.emptyList());
+            Channel channel = configuration.toChannel(REMOTE_REPOSITORIES);
 
             Assertions.assertNotNull(channel.getManifestCoordinate().getUrl());
             Assertions.assertEquals(url, channel.getManifestCoordinate().getUrl().toExternalForm());
@@ -203,7 +208,7 @@ public class ChannelConfigurationTestCase {
             String url = "file://path/to/manifest.yaml";
             ChannelConfiguration configuration = new ChannelConfiguration();
             configuration.set(url);
-            Channel channel = configuration.toChannel(Collections.emptyList());
+            Channel channel = configuration.toChannel(REMOTE_REPOSITORIES);
 
             Assertions.assertNotNull(channel.getManifestCoordinate().getUrl());
             Assertions.assertEquals(url, channel.getManifestCoordinate().getUrl().toExternalForm());

@@ -114,6 +114,10 @@ public class ChannelConfiguration {
         for (RemoteRepository r : repositories) {
             repos.add(new Repository(r.getId(), r.getUrl()));
         }
-        return new Channel(name, null, null, repos, getManifest(), null, null);
+        return new Channel.Builder()
+                .setName(name)
+                .setRepositories(repos)
+                .setManifestCoordinate(getManifest())
+                .build();
     }
 }
